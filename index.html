@@ -228,7 +228,7 @@
               <label class="block text-[11px] font-medium text-slate-500 mb-1">카테고리</label>
               <select id="daily-cat" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
             </div>
-            <div class="sm:col-span-5">
+            <div class="sm:col-span-4">
               <label class="block text-[11px] font-medium text-slate-500 mb-1">업무 내용 *</label>
               <input type="text" id="daily-content" required placeholder="수행한 업무 내용을 입력하세요" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
@@ -239,9 +239,15 @@
                 <option value="0" selected>진행중</option>
               </select>
             </div>
-            <div class="sm:col-span-1">
-              <label class="block text-[11px] font-medium text-slate-500 mb-1">시간(h)</label>
-              <input type="number" id="daily-hours" min="0.5" max="24" step="0.5" value="1.5" required class="w-full px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">투입 방식</label>
+              <div class="flex items-center gap-1">
+                <select id="daily-time-mode" class="px-1.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
+                  <option value="hours" selected>시간</option>
+                  <option value="period">기간</option>
+                </select>
+                <input type="number" id="daily-hours" min="0.5" max="24" step="0.5" value="1.5" class="w-full min-w-0 px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="h" />
+              </div>
             </div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-medium text-slate-500 mb-1">공유 범위</label>
@@ -250,6 +256,18 @@
                 <option value="소속 부서만">소속 부서만</option>
               </select>
             </div>
+          </div>
+          <div id="daily-period-row" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-blue-50/60 border border-blue-200 rounded-xl p-2.5 items-center">
+            <span class="sm:col-span-2 text-xs font-semibold text-blue-800 flex items-center gap-1"><i data-lucide="calendar-range" class="w-3.5 h-3.5"></i> 기간 설정</span>
+            <div class="sm:col-span-4 flex items-center gap-1.5">
+              <label class="text-[11px] text-slate-600 shrink-0">시작일</label>
+              <input type="date" id="daily-start-date" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div class="sm:col-span-4 flex items-center gap-1.5">
+              <label class="text-[11px] text-slate-600 shrink-0">종료일</label>
+              <input type="date" id="daily-end-date" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <span id="daily-period-days-label" class="sm:col-span-2 text-xs font-bold text-blue-700 text-right">1일간</span>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="text" id="daily-note" placeholder="비고 / 산출물 또는 참고 내용 (선택)" class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -385,14 +403,25 @@
               <option value="100">완료</option>
             </select>
           </div>
-          <div class="sm:col-span-1">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">시간(h)</label>
-            <input type="number" id="weekly-add-hours" min="0.5" max="24" step="0.5" value="2.0" required class="w-full px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
           <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">시간 / 기간</label>
+            <div class="flex items-center gap-1">
+              <select id="weekly-add-time-mode" class="px-1 py-2 text-[11px] border border-slate-300 rounded-xl bg-white shrink-0">
+                <option value="hours" selected>시간</option>
+                <option value="period">기간</option>
+              </select>
+              <input type="number" id="weekly-add-hours" min="0.5" max="24" step="0.5" value="2.0" class="w-full min-w-0 px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="sm:col-span-1">
             <button type="submit" class="w-full py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center justify-center gap-1">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 주간 추가
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
             </button>
+          </div>
+          <div id="weekly-period-row" class="hidden sm:col-span-12 flex flex-wrap items-center gap-2 bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2 text-xs">
+            <span class="font-semibold text-indigo-800">기간 종료일:</span>
+            <input type="date" id="weekly-add-end-date" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            <span class="text-indigo-600" id="weekly-period-days-label">(배정 일자를 시작일로 사용)</span>
           </div>
         </form>
       </div>
@@ -516,14 +545,25 @@
               <option value="100">완료</option>
             </select>
           </div>
-          <div class="sm:col-span-1">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">시간(h)</label>
-            <input type="number" id="monthly-add-hours" min="0.5" max="24" step="0.5" value="2.0" required class="w-full px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-purple-500" />
-          </div>
           <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">시간 / 기간</label>
+            <div class="flex items-center gap-1">
+              <select id="monthly-add-time-mode" class="px-1 py-2 text-[11px] border border-slate-300 rounded-xl bg-white shrink-0">
+                <option value="hours" selected>시간</option>
+                <option value="period">기간</option>
+              </select>
+              <input type="number" id="monthly-add-hours" min="0.5" max="24" step="0.5" value="2.0" class="w-full min-w-0 px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+          <div class="sm:col-span-1">
             <button type="submit" class="w-full py-2 text-xs font-semibold rounded-xl bg-purple-600 text-white hover:bg-purple-700 transition flex items-center justify-center gap-1">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 월간 추가
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
             </button>
+          </div>
+          <div id="monthly-period-row" class="hidden sm:col-span-12 flex flex-wrap items-center gap-2 bg-purple-50/70 border border-purple-200 rounded-xl px-3 py-2 text-xs">
+            <span class="font-semibold text-purple-800">기간 종료일:</span>
+            <input type="date" id="monthly-add-end-date" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+            <span class="text-purple-600" id="monthly-period-days-label">(배정 일자를 시작일로 사용)</span>
           </div>
         </form>
       </div>
@@ -928,8 +968,14 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">시간 (h)</label>
-            <input type="number" id="edit-hours" min="0.5" max="24" step="0.5" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label class="block text-[11px] font-medium text-slate-500 mb-1">투입 방식</label>
+            <div class="flex items-center gap-1">
+              <select id="edit-time-mode" class="px-1.5 py-2 text-xs border border-slate-300 rounded-xl bg-white shrink-0">
+                <option value="hours">시간</option>
+                <option value="period">기간</option>
+              </select>
+              <input type="number" id="edit-hours" min="0.5" max="24" step="0.5" class="w-full min-w-0 px-2 py-2 text-sm border border-slate-300 rounded-xl text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-500 mb-1">공개 상태</label>
@@ -938,6 +984,11 @@
               <option value="임시저장">임시저장</option>
             </select>
           </div>
+        </div>
+        <div id="edit-period-row" class="hidden flex items-center gap-2 bg-blue-50/60 border border-blue-200 rounded-xl px-3 py-2">
+          <label class="text-xs font-semibold text-blue-800 shrink-0">종료일</label>
+          <input type="date" id="edit-end-date" class="flex-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+          <span id="edit-period-days-label" class="text-xs font-bold text-blue-700 shrink-0">1일간</span>
         </div>
         <div>
           <label class="block text-[11px] font-medium text-slate-500 mb-1">비고 / 산출물</label>
@@ -979,15 +1030,7 @@
 
       // ★ 웹 호스팅 시 여기에 Firebase 프로젝트 설정을 직접 입력하면 모든 접속자가 즉시 실시간 공유됩니다.
       // (또는 앱 내 [관리자 → 데이터·백업] 화면에서 붙여넣어 연결할 수 있습니다.)
-      const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCwVMo8V5TrFIZ7kSW3hrcVC6qYjDI6Hp8",
-  authDomain: "work-kmeta.firebaseapp.com",
-  projectId: "work-kmeta",
-  storageBucket: "work-kmeta.firebasestorage.app",
-  messagingSenderId: "350630383963",
-  appId: "1:350630383963:web:f9a03c26b5aecf250c8a7e",
-  measurementId: "G-9LSQ843LEB"
-};
+      const DEFAULT_FIREBASE_CONFIG = null;
       /* 예시:
       const DEFAULT_FIREBASE_CONFIG = {
         apiKey: "AIza...",
@@ -1143,7 +1186,7 @@
           if (errEl && msg) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
         } else {
           if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400 inline-block';
-          if (txt) txt.textContent = '로컬 모드 (클릭: 클라우드 설정)';
+          if (txt) txt.textContent = isAdminUser() ? '로컬 모드 (클릭: 클라우드 설정)' : '로컬 모드';
           if (pill) {
             pill.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200';
             pill.textContent = '로컬 모드';
@@ -1382,6 +1425,34 @@
         return data.employees.find(e => e.id === data.currentUserId) || data.employees[0] || { id: 'u0', name: '관리자', dept: data.departments[0] || '기획팀', position: '', role: '관리자', color: AVATAR_COLORS[0] };
       }
 
+      function isAdminUser() {
+        return getCurrentUser().role === '관리자';
+      }
+
+      function syncAdminVisibility() {
+        const isAdmin = isAdminUser();
+        // Desktop & mobile admin tab buttons
+        document.querySelectorAll('.tab-btn[data-tab="admin"]').forEach(btn => {
+          btn.classList.toggle('hidden', !isAdmin);
+        });
+        // Divider before desktop admin button
+        const divider = document.querySelector('nav[aria-label="주요 메뉴"] .w-px');
+        if (divider) divider.classList.toggle('hidden', !isAdmin);
+        // Header mobile grid columns: 3 for general users, 4 for admins
+        const mobNav = document.querySelector('nav[aria-label="모바일 메뉴"]');
+        if (mobNav) {
+          mobNav.classList.toggle('grid-cols-4', isAdmin);
+          mobNav.classList.toggle('grid-cols-3', !isAdmin);
+        }
+        // Header sync badge clickability
+        const syncBadge = document.getElementById('header-sync-badge');
+        if (syncBadge) {
+          syncBadge.classList.toggle('cursor-pointer', isAdmin);
+          syncBadge.classList.toggle('cursor-default', !isAdmin);
+          syncBadge.title = isAdmin ? '클릭하여 Firebase 실시간 연동 설정 열기' : '실시간 동기화 상태';
+        }
+      }
+
       function getEmpColor(name) {
         const e = data.employees.find(emp => emp.name === name);
         return e ? e.color : AVATAR_COLORS[0];
@@ -1465,6 +1536,60 @@
         return Math.round((doneCount / tasks.length) * 100);
       }
 
+      function isPeriodTask(t) {
+        return t && t.timeMode === 'period' && Boolean(t.startDate) && Boolean(t.endDate);
+      }
+
+      function countDaysInclusive(startStr, endStr) {
+        if (!startStr || !endStr) return 1;
+        const a = parseDate(startStr);
+        const b = parseDate(endStr);
+        const diff = Math.round((b - a) / 86400000) + 1;
+        return Math.max(1, diff);
+      }
+
+      function taskMatchesDate(t, dateStr) {
+        if (isPeriodTask(t)) {
+          return dateStr >= t.startDate && dateStr <= t.endDate;
+        }
+        return t.date === dateStr;
+      }
+
+      function taskOverlapsRange(t, startStr, endStr) {
+        if (isPeriodTask(t)) {
+          return t.startDate <= endStr && t.endDate >= startStr;
+        }
+        return t.date >= startStr && t.date <= endStr;
+      }
+
+      function taskOverlapsMonth(t, ym) {
+        const [y, m] = ym.split('-').map(Number);
+        const first = `${ym}-01`;
+        const lastDay = new Date(y, m, 0).getDate();
+        const last = `${ym}-${String(lastDay).padStart(2, '0')}`;
+        return taskOverlapsRange(t, first, last);
+      }
+
+      function taskHoursValue(t) {
+        return isPeriodTask(t) ? 0 : (parseFloat(t.hours) || 0);
+      }
+
+      function formatTaskDuration(t) {
+        if (isPeriodTask(t)) {
+          const days = countDaysInclusive(t.startDate, t.endDate);
+          return `${t.startDate.slice(5).replace('-', '.')}~${t.endDate.slice(5).replace('-', '.')} (${days}일)`;
+        }
+        return `${Number(t.hours || 0).toFixed(1)}h`;
+      }
+
+      function durationBadge(t, tone = 'blue') {
+        if (isPeriodTask(t)) {
+          return `<span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-1 rounded-lg whitespace-nowrap">${formatTaskDuration(t)}</span>`;
+        }
+        const cls = tone === 'indigo' ? 'text-indigo-700' : tone === 'purple' ? 'text-purple-700' : 'text-blue-700 bg-blue-50 px-2 py-1 rounded-lg';
+        return `<span class="text-xs font-bold ${cls} whitespace-nowrap">${formatTaskDuration(t)}</span>`;
+      }
+
       function approvalBadge(approval) {
         if (approval === '승인') return '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">승인</span>';
         if (approval === '반려') return '<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">반려</span>';
@@ -1472,11 +1597,15 @@
       }
 
       // Core CRUD — single source of truth keeps Daily/Weekly/Monthly in 100% sync
-      function addTask({ date, category, content, progress, hours, note, origin, shareScope = '전체 공개', status = '공유됨' }) {
+      function addTask({ date, category, content, progress, hours, timeMode = 'hours', startDate = '', endDate = '', note, origin, shareScope = '전체 공개', status = '공유됨' }) {
         const user = getCurrentUser();
+        const isPer = timeMode === 'period';
+        const sDate = isPer ? (startDate || date) : date;
+        let eDate = isPer ? (endDate || sDate) : '';
+        if (isPer && eDate < sDate) eDate = sDate;
         const task = {
           id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-          date,
+          date: sDate,
           authorId: user.id,
           author: user.name,
           dept: user.dept,
@@ -1484,7 +1613,10 @@
           category,
           content,
           progress: Math.min(100, Math.max(0, parseInt(progress, 10) || 0)),
-          hours: Math.max(0.5, parseFloat(hours) || 0.5),
+          timeMode: isPer ? 'period' : 'hours',
+          hours: isPer ? 0 : Math.max(0.5, parseFloat(hours) || 0.5),
+          startDate: isPer ? sDate : '',
+          endDate: isPer ? eDate : '',
           note: note || '',
           origin,
           shareScope,
@@ -1532,6 +1664,16 @@
 
       // Refresh every view so bidirectional sync is always guaranteed
       function refreshAllViews() {
+        syncAdminVisibility();
+        if (ui.activeTab === 'admin' && !isAdminUser()) {
+          ui.activeTab = 'daily';
+          ['daily', 'weekly', 'monthly', 'admin'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== 'daily');
+          });
+          document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === 'daily');
+          });
+        }
         updatePendingBadge();
         renderUserSelects();
         renderDeptSelects();
@@ -1594,6 +1736,10 @@
       }
 
       function switchTab(tab) {
+        if (tab === 'admin' && !isAdminUser()) {
+          showToast('관리자 권한이 있는 사용자만 접근할 수 있습니다.', 'error');
+          tab = 'daily';
+        }
         ui.activeTab = tab;
         ['daily', 'weekly', 'monthly', 'admin'].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
@@ -1613,18 +1759,18 @@
         document.getElementById('daily-form-target-label').textContent = `${dateStr} (${dayNameKo(dateStr)}) · ${user.name} (${user.dept})`;
 
         const scopeFilter = t => ui.dailyScope === 'mine' ? t.authorId === user.id : true;
-        const dayTasks = data.tasks.filter(t => t.date === dateStr && scopeFilter(t));
-        const totalHours = dayTasks.reduce((a, t) => a + t.hours, 0);
+        const dayTasks = data.tasks.filter(t => taskMatchesDate(t, dateStr) && scopeFilter(t));
+        const totalHours = dayTasks.reduce((a, t) => a + taskHoursValue(t), 0);
         const avgProg = calcDoneRate(dayTasks);
 
         // Connected Week & Month KPIs
-        const weekDates = new Set(getWeekDates(dateStr));
-        const weekTasks = data.tasks.filter(t => weekDates.has(t.date) && scopeFilter(t));
-        const weekHours = weekTasks.reduce((a, t) => a + t.hours, 0);
+        const wdArr = getWeekDates(dateStr);
+        const weekTasks = data.tasks.filter(t => taskOverlapsRange(t, wdArr[0], wdArr[6]) && scopeFilter(t));
+        const weekHours = weekTasks.reduce((a, t) => a + taskHoursValue(t), 0);
 
         const monthPrefix = dateStr.slice(0, 7);
-        const monthTasks = data.tasks.filter(t => t.date.startsWith(monthPrefix) && scopeFilter(t));
-        const monthHours = monthTasks.reduce((a, t) => a + t.hours, 0);
+        const monthTasks = data.tasks.filter(t => taskOverlapsMonth(t, monthPrefix) && scopeFilter(t));
+        const monthHours = monthTasks.reduce((a, t) => a + taskHoursValue(t), 0);
 
         document.getElementById('daily-kpi-count').textContent = dayTasks.length;
         document.getElementById('daily-kpi-hours').textContent = totalHours.toFixed(1);
@@ -1668,7 +1814,7 @@
               </div>
               <div class="flex items-center gap-3 shrink-0 self-end sm:self-center">
                 ${statusToggleBtn(t)}
-                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-1 rounded-lg w-12 text-center">${t.hours.toFixed(1)}h</span>
+                ${durationBadge(t, 'blue')}
                 <div class="flex items-center gap-1">
                   <button type="button" class="btn-edit-task p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-blue-600" data-id="${t.id}" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button type="button" class="btn-del-task p-1.5 rounded-lg text-slate-500 hover:bg-rose-100 hover:text-rose-600" data-id="${t.id}" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -1710,13 +1856,12 @@
         }
 
         const scopeFilter = t => ui.weeklyScope === 'mine' ? t.authorId === user.id : true;
-        const weekSet = new Set(weekDates);
-        const weekTasks = data.tasks.filter(t => weekSet.has(t.date) && scopeFilter(t))
+        const weekTasks = data.tasks.filter(t => taskOverlapsRange(t, startStr, endStr) && scopeFilter(t))
           .sort((a, b) => a.date.localeCompare(b.date));
 
-        const totalHours = weekTasks.reduce((a, t) => a + t.hours, 0);
+        const totalHours = weekTasks.reduce((a, t) => a + taskHoursValue(t), 0);
         const avgProg = calcDoneRate(weekTasks);
-        const activeDays = new Set(weekTasks.map(t => t.date)).size;
+        const activeDays = weekDates.filter(d => weekTasks.some(t => taskMatchesDate(t, d))).length;
 
         document.getElementById('weekly-kpi-count').textContent = weekTasks.length;
         document.getElementById('weekly-kpi-hours').textContent = totalHours.toFixed(1);
@@ -1726,8 +1871,8 @@
         // 7-day grid
         const grid = document.getElementById('weekly-days-grid');
         grid.innerHTML = weekDates.map(d => {
-          const dt = weekTasks.filter(t => t.date === d);
-          const dh = dt.reduce((a, t) => a + t.hours, 0);
+          const dt = weekTasks.filter(t => taskMatchesDate(t, d));
+          const dh = dt.reduce((a, t) => a + taskHoursValue(t), 0);
           const isToday = d === TODAY;
           return `
             <button type="button" data-date="${d}" class="weekly-day-card text-left p-2.5 rounded-xl border transition ${isToday ? 'border-blue-400 bg-blue-50/70' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">
@@ -1769,7 +1914,7 @@
               <td class="px-4 py-3 text-xs font-medium text-slate-900">${escapeHtml(t.content)}${t.note ? `<div class="text-[11px] font-normal text-slate-400">${escapeHtml(t.note)}</div>` : ''}</td>
               <td class="px-4 py-3 whitespace-nowrap">${originBadge(t.origin)}</td>
               <td class="px-4 py-3 whitespace-nowrap">${statusToggleBtn(t)}</td>
-              <td class="px-4 py-3 text-xs font-bold text-indigo-700 text-right whitespace-nowrap">${t.hours.toFixed(1)}h</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">${durationBadge(t, 'indigo')}</td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <button type="button" class="btn-edit-task p-1 rounded text-slate-500 hover:text-blue-600" data-id="${t.id}" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5 inline"></i></button>
                 <button type="button" class="btn-del-task p-1 rounded text-slate-500 hover:text-rose-600" data-id="${t.id}" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>
@@ -1811,10 +1956,10 @@
         }
 
         const scopeFilter = t => ui.monthlyScope === 'mine' ? t.authorId === user.id : true;
-        const monthTasks = data.tasks.filter(t => t.date.startsWith(ym) && scopeFilter(t))
+        const monthTasks = data.tasks.filter(t => taskOverlapsMonth(t, ym) && scopeFilter(t))
           .sort((a, b) => a.date.localeCompare(b.date));
 
-        const totalHours = monthTasks.reduce((a, t) => a + t.hours, 0);
+        const totalHours = monthTasks.reduce((a, t) => a + taskHoursValue(t), 0);
         const avgProg = calcDoneRate(monthTasks);
         const activeDays = new Set(monthTasks.map(t => t.date)).size;
 
@@ -1836,8 +1981,8 @@
         for (let day = 1; day <= daysInMonth; day++) {
           const pad = n => String(n).padStart(2, '0');
           const dStr = `${ym}-${pad(day)}`;
-          const dt = monthTasks.filter(t => t.date === dStr);
-          const dh = dt.reduce((a, t) => a + t.hours, 0);
+          const dt = monthTasks.filter(t => taskMatchesDate(t, dStr));
+          const dh = dt.reduce((a, t) => a + taskHoursValue(t), 0);
           const isToday = dStr === TODAY;
           const pills = dt.slice(0, 2).map(t =>
             `<div class="text-[10px] truncate px-1 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">${escapeHtml(t.content)}</div>`
@@ -1866,7 +2011,7 @@
 
         // Category bars
         const catMap = {};
-        monthTasks.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.hours; });
+        monthTasks.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + taskHoursValue(t); });
         const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
         const barsEl = document.getElementById('monthly-category-bars');
         if (catEntries.length === 0) {
@@ -1914,7 +2059,7 @@
               <td class="px-4 py-3 text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(t.category)}</span> ${originBadge(t.origin)}</td>
               <td class="px-4 py-3 text-xs font-medium text-slate-900">${escapeHtml(t.content)}</td>
               <td class="px-4 py-3 whitespace-nowrap">${statusToggleBtn(t)}</td>
-              <td class="px-4 py-3 text-xs font-bold text-purple-700 text-right whitespace-nowrap">${t.hours.toFixed(1)}h</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">${durationBadge(t, 'purple')}</td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <button type="button" class="btn-edit-task p-1 rounded text-slate-500 hover:text-blue-600" data-id="${t.id}" title="수정"><i data-lucide="pencil" class="w-3.5 h-3.5 inline"></i></button>
                 <button type="button" class="btn-del-task p-1 rounded text-slate-500 hover:text-rose-600" data-id="${t.id}" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>
@@ -1966,11 +2111,19 @@
         const t = data.tasks.find(x => x.id === id);
         if (!t) return;
         document.getElementById('edit-task-id').value = t.id;
-        document.getElementById('edit-date').value = t.date;
+        document.getElementById('edit-date').value = isPeriodTask(t) ? t.startDate : t.date;
         document.getElementById('edit-cat').value = t.category;
         document.getElementById('edit-content').value = t.content;
         document.getElementById('edit-prog').value = isTaskDone(t) ? '100' : '0';
-        document.getElementById('edit-hours').value = t.hours;
+        const isPer = isPeriodTask(t);
+        document.getElementById('edit-time-mode').value = isPer ? 'period' : 'hours';
+        document.getElementById('edit-hours').value = isPer ? '1.5' : (t.hours || '1.5');
+        document.getElementById('edit-hours').classList.toggle('hidden', isPer);
+        document.getElementById('edit-period-row').classList.toggle('hidden', !isPer);
+        document.getElementById('edit-end-date').value = isPer ? t.endDate : t.date;
+        if (isPer) {
+          document.getElementById('edit-period-days-label').textContent = `${countDaysInclusive(t.startDate, t.endDate)}일간`;
+        }
         document.getElementById('edit-status').value = t.status || '공유됨';
         document.getElementById('edit-note').value = t.note || '';
         document.getElementById('edit-modal').classList.remove('hidden');
@@ -2026,7 +2179,7 @@
             <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${t.date}</td>
             <td class="px-4 py-3 text-xs whitespace-nowrap"><strong class="text-slate-900">${escapeHtml(t.author)}</strong> <span class="text-slate-400">(${escapeHtml(t.dept)})</span></td>
             <td class="px-4 py-3 text-xs text-slate-800">${escapeHtml(t.content)} ${originBadge(t.origin)}</td>
-            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${t.hours.toFixed(1)}h · <span class="${isTaskDone(t) ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">${statusLabel(t)}</span></td>
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${formatTaskDuration(t)} · <span class="${isTaskDone(t) ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">${statusLabel(t)}</span></td>
             <td class="px-4 py-3 whitespace-nowrap">${approvalBadge(t.approval)}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
               <button type="button" class="adm-set-app px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200" data-id="${t.id}" data-val="승인">승인</button>
@@ -2083,7 +2236,7 @@
         const tbody = document.getElementById('adm-emp-tbody');
         tbody.innerHTML = data.employees.map(emp => {
           const empTasks = data.tasks.filter(t => t.authorId === emp.id || t.author === emp.name);
-          const empHrs = empTasks.reduce((a, t) => a + t.hours, 0);
+          const empHrs = empTasks.reduce((a, t) => a + taskHoursValue(t), 0);
           return `
             <tr class="hover:bg-slate-50/70">
               <td class="px-4 py-3 whitespace-nowrap">
@@ -2188,8 +2341,8 @@
 
         const tbody = document.getElementById('adm-submission-tbody');
         tbody.innerHTML = data.employees.map(emp => {
-          const dt = data.tasks.filter(t => t.date === targetDate && (t.authorId === emp.id || t.author === emp.name));
-          const dh = dt.reduce((a, t) => a + t.hours, 0);
+          const dt = data.tasks.filter(t => taskMatchesDate(t, targetDate) && (t.authorId === emp.id || t.author === emp.name));
+          const dh = dt.reduce((a, t) => a + taskHoursValue(t), 0);
           return `
             <tr class="hover:bg-slate-50/70">
               <td class="px-4 py-3 text-xs font-bold text-slate-900 whitespace-nowrap">${escapeHtml(emp.name)}</td>
@@ -2209,10 +2362,10 @@
         if (typeof Chart === 'undefined') return;
         const deptMap = {};
         data.departments.forEach(d => { deptMap[d] = 0; });
-        data.tasks.forEach(t => { deptMap[t.dept] = (deptMap[t.dept] || 0) + t.hours; });
+        data.tasks.forEach(t => { deptMap[t.dept] = (deptMap[t.dept] || 0) + taskHoursValue(t); });
 
         const catMap = {};
-        data.tasks.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.hours; });
+        data.tasks.forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + taskHoursValue(t); });
 
         if (ui.deptChart) ui.deptChart.destroy();
         ui.deptChart = new Chart(document.getElementById('adm-dept-chart'), {
@@ -2258,16 +2411,16 @@
 
       // Report text formatters & print helper
       function buildPeriodReportText(title, tasks, extraSections) {
-        const totalH = tasks.reduce((a, t) => a + t.hours, 0).toFixed(1);
+        const totalH = tasks.reduce((a, t) => a + taskHoursValue(t), 0).toFixed(1);
         const lines = tasks.map((t, i) =>
-          `${i + 1}. [${t.date}] [${t.author}/${t.dept}] (${t.category}) ${t.content} — ${statusLabel(t)} / ${t.hours.toFixed(1)}h`
+          `${i + 1}. [${t.date}] [${t.author}/${t.dept}] (${t.category}) ${t.content} — ${statusLabel(t)} / ${formatTaskDuration(t)}`
         ).join('\n');
         const extras = extraSections.filter(s => s.text?.trim()).map(s => `\n■ ${s.label}\n${s.text.trim()}`).join('\n');
         return `[${title}]\n총 ${tasks.length}건 / 총 투입시간: ${totalH}h\n\n■ 업무 내역\n${lines || '(등록된 업무 없음)'}\n${extras}`;
       }
 
       function buildPrintHtmlBody(title, tasks, extraSections) {
-        const totalH = tasks.reduce((a, t) => a + t.hours, 0).toFixed(1);
+        const totalH = tasks.reduce((a, t) => a + taskHoursValue(t), 0).toFixed(1);
         const rows = tasks.map((t, i) => `
           <tr style="border-bottom:1px solid #e2e8f0;">
             <td style="padding:8px 6px;font-size:12px;color:#64748b;">${i + 1}</td>
@@ -2275,7 +2428,7 @@
             <td style="padding:8px 6px;font-size:12px;white-space:nowrap;">${escapeHtml(t.author)} <span style="color:#64748b;">(${escapeHtml(t.dept)})</span></td>
             <td style="padding:8px 6px;font-size:12px;white-space:nowrap;">${escapeHtml(t.category)}</td>
             <td style="padding:8px 6px;font-size:12px;">${escapeHtml(t.content)}${t.note ? `<div style="font-size:11px;color:#64748b;margin-top:2px;">${escapeHtml(t.note)}</div>` : ''}</td>
-            <td style="padding:8px 6px;font-size:12px;text-align:right;white-space:nowrap;font-weight:600;">${statusLabel(t)} / ${t.hours.toFixed(1)}h</td>
+            <td style="padding:8px 6px;font-size:12px;text-align:right;white-space:nowrap;font-weight:600;">${statusLabel(t)} / ${formatTaskDuration(t)}</td>
           </tr>
         `).join('');
         const extrasHtml = extraSections.filter(s => s.text?.trim()).map(s => `
@@ -2369,42 +2522,34 @@
         });
         // daily-prog is now a 진행중/완료 select
 
-        document.getElementById('daily-task-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const content = document.getElementById('daily-content').value.trim();
-          if (!content) return;
-          addTask({
-            date: ui.dailyDate,
-            category: document.getElementById('daily-cat').value,
-            content,
-            progress: document.getElementById('daily-prog').value,
-            hours: document.getElementById('daily-hours').value,
-            note: document.getElementById('daily-note').value.trim(),
-            origin: 'daily',
-            shareScope: document.getElementById('daily-share').value,
-            status: '공유됨'
-          });
-          document.getElementById('daily-content').value = '';
-          document.getElementById('daily-note').value = '';
-        });
-
-        document.getElementById('daily-draft-btn').addEventListener('click', () => {
+        function submitDaily(statusVal) {
           const content = document.getElementById('daily-content').value.trim();
           if (!content) { showToast('업무 내용을 입력해 주세요.', 'error'); return; }
+          const mode = document.getElementById('daily-time-mode').value;
+          const sDate = document.getElementById('daily-start-date').value || ui.dailyDate;
+          const eDate = document.getElementById('daily-end-date').value || sDate;
           addTask({
-            date: ui.dailyDate,
+            date: mode === 'period' ? sDate : ui.dailyDate,
             category: document.getElementById('daily-cat').value,
             content,
             progress: document.getElementById('daily-prog').value,
+            timeMode: mode,
             hours: document.getElementById('daily-hours').value,
+            startDate: sDate,
+            endDate: eDate < sDate ? sDate : eDate,
             note: document.getElementById('daily-note').value.trim(),
             origin: 'daily',
             shareScope: document.getElementById('daily-share').value,
-            status: '임시저장'
+            status: statusVal
           });
           document.getElementById('daily-content').value = '';
           document.getElementById('daily-note').value = '';
+        }
+        document.getElementById('daily-task-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          submitDaily('공유됨');
         });
+        document.getElementById('daily-draft-btn').addEventListener('click', () => submitDaily('임시저장'));
 
         ['all', 'mine'].forEach(scope => {
           document.getElementById(`daily-scope-${scope}`).addEventListener('click', () => {
@@ -2468,12 +2613,17 @@
           const date = document.getElementById('weekly-add-date').value;
           const content = document.getElementById('weekly-add-content').value.trim();
           if (!date || !content) return;
+          const mode = document.getElementById('weekly-add-time-mode').value;
+          const eDate = document.getElementById('weekly-add-end-date').value || date;
           addTask({
             date,
             category: document.getElementById('weekly-add-cat').value,
             content,
             progress: document.getElementById('weekly-add-prog').value,
+            timeMode: mode,
             hours: document.getElementById('weekly-add-hours').value,
+            startDate: date,
+            endDate: eDate < date ? date : eDate,
             note: '주간업무 탭에서 등록',
             origin: 'weekly'
           });
@@ -2546,12 +2696,17 @@
           const date = document.getElementById('monthly-add-date').value;
           const content = document.getElementById('monthly-add-content').value.trim();
           if (!date || !content) return;
+          const mode = document.getElementById('monthly-add-time-mode').value;
+          const eDate = document.getElementById('monthly-add-end-date').value || date;
           addTask({
             date,
             category: document.getElementById('monthly-add-cat').value,
             content,
             progress: document.getElementById('monthly-add-prog').value,
+            timeMode: mode,
             hours: document.getElementById('monthly-add-hours').value,
+            startDate: date,
+            endDate: eDate < date ? date : eDate,
             note: '월간업무 탭에서 등록',
             origin: 'monthly'
           });
@@ -2649,7 +2804,7 @@
           const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
           const rows = [headers.join(',')];
           data.tasks.forEach(t => {
-            rows.push([t.date, t.author, t.dept, t.category, t.content, statusLabel(t), t.hours, t.origin, t.status, t.approval, t.note].map(csvCell).join(','));
+            rows.push([t.date, t.author, t.dept, t.category, t.content, statusLabel(t), formatTaskDuration(t), t.origin, t.status, t.approval, t.note].map(csvCell).join(','));
           });
           downloadFile(`KMETA_업무일지_${TODAY}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
           showToast('CSV 파일이 다운로드되었습니다.', 'success');
@@ -2697,18 +2852,62 @@
         document.getElementById('edit-task-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const id = document.getElementById('edit-task-id').value;
+          const eMode = document.getElementById('edit-time-mode').value;
+          const sDate = document.getElementById('edit-date').value;
+          const rawEnd = document.getElementById('edit-end-date').value || sDate;
+          const eDate = rawEnd < sDate ? sDate : rawEnd;
           updateTask(id, {
-            date: document.getElementById('edit-date').value,
+            date: sDate,
             category: document.getElementById('edit-cat').value,
             content: document.getElementById('edit-content').value.trim(),
             progress: parseInt(document.getElementById('edit-prog').value, 10) || 0,
-            hours: parseFloat(document.getElementById('edit-hours').value) || 0.5,
+            timeMode: eMode,
+            hours: eMode === 'period' ? 0 : (parseFloat(document.getElementById('edit-hours').value) || 0.5),
+            startDate: eMode === 'period' ? sDate : '',
+            endDate: eMode === 'period' ? eDate : '',
             status: document.getElementById('edit-status').value,
             note: document.getElementById('edit-note').value.trim()
           });
           closeEdit();
           showToast('수정 완료 · 일일/주간/월간에 모두 반영되었습니다.', 'success');
         });
+
+        // Time Mode (시간 / 기간) toggle bindings
+        function wireTimeMode(modeId, hoursId, rowId, startId, endId, daysLabelId, getDefaultStart) {
+          const modeEl = document.getElementById(modeId);
+          const hoursEl = document.getElementById(hoursId);
+          const rowEl = document.getElementById(rowId);
+          const endEl = document.getElementById(endId);
+          const startEl = startId ? document.getElementById(startId) : null;
+          const lblEl = daysLabelId ? document.getElementById(daysLabelId) : null;
+
+          const updateDays = () => {
+            if (!lblEl) return;
+            const s = (startEl ? startEl.value : getDefaultStart()) || TODAY;
+            const e = endEl.value || s;
+            lblEl.textContent = `${countDaysInclusive(s, e < s ? s : e)}일간`;
+          };
+
+          modeEl.addEventListener('change', () => {
+            const isPer = modeEl.value === 'period';
+            hoursEl.classList.toggle('hidden', isPer);
+            rowEl.classList.toggle('hidden', !isPer);
+            if (isPer) {
+              const defS = getDefaultStart() || TODAY;
+              if (startEl && !startEl.value) startEl.value = defS;
+              if (!endEl.value) endEl.value = startEl ? startEl.value : defS;
+              updateDays();
+              if (window.lucide) lucide.createIcons();
+            }
+          });
+          if (startEl) startEl.addEventListener('change', updateDays);
+          if (endEl) endEl.addEventListener('change', updateDays);
+        }
+
+        wireTimeMode('daily-time-mode', 'daily-hours', 'daily-period-row', 'daily-start-date', 'daily-end-date', 'daily-period-days-label', () => ui.dailyDate);
+        wireTimeMode('weekly-add-time-mode', 'weekly-add-hours', 'weekly-period-row', 'weekly-add-date', 'weekly-add-end-date', 'weekly-period-days-label', () => document.getElementById('weekly-add-date').value || TODAY);
+        wireTimeMode('monthly-add-time-mode', 'monthly-add-hours', 'monthly-period-row', 'monthly-add-date', 'monthly-add-end-date', 'monthly-period-days-label', () => document.getElementById('monthly-add-date').value || TODAY);
+        wireTimeMode('edit-time-mode', 'edit-hours', 'edit-period-row', 'edit-date', 'edit-end-date', 'edit-period-days-label', () => document.getElementById('edit-date').value || TODAY);
 
         // Bulk Select & Delete bindings (Daily / Weekly / Monthly / Admin)
         document.getElementById('daily-select-all').addEventListener('change', (e) => {
@@ -2864,6 +3063,10 @@
 
       function bindFirebaseUI() {
         document.getElementById('header-sync-badge').addEventListener('click', () => {
+          if (!isAdminUser()) {
+            showToast('클라우드 연동 설정은 관리자 권한이 있는 사용자만 변경할 수 있습니다.', 'info');
+            return;
+          }
           ui.adminSubTab = 'data';
           switchTab('admin');
         });

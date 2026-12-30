@@ -158,7 +158,7 @@
         </nav>
         <div class="sm:hidden flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
           <span class="text-xs text-slate-700 font-semibold" id="mobile-user-label">김민수 (기획팀)</span>
-          <button type="button" id="btn-open-login-mobile" class="text-xs text-blue-600 font-semibold hover:underline">번호로 로그인</button>
+          <button type="button" id="btn-open-login-mobile" class="text-xs text-blue-600 font-semibold hover:underline">로그인 변경</button>
           <select id="current-user-select-mobile" class="hidden" aria-hidden="true"></select>
         </div>
       </div>
@@ -1093,33 +1093,37 @@
     </div>
   </div>
 
-  <!-- Phone Number Login Modal -->
-  <div id="phone-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Login Modal -->
+  <div id="phone-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <i data-lucide="key-round" class="w-4 h-4"></i>
           </div>
           <div>
             <h3 class="text-sm font-bold text-slate-900">KMETA 업무일지 로그인</h3>
-            <p class="text-[11px] text-slate-500">등록된 핸드폰 번호로 로그인하세요</p>
+            <p class="text-[11px] text-slate-500">비밀번호를 입력하여 로그인하세요</p>
           </div>
         </div>
         <button id="phone-login-close" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form id="phone-login-form" class="p-5 space-y-3.5">
         <div>
-          <label for="phone-login-input" class="block text-xs font-semibold text-slate-700 mb-1.5">핸드폰 번호</label>
-          <input type="tel" id="phone-login-input" inputmode="numeric" required placeholder="010-0000-0000" maxlength="13" class="w-full px-3.5 py-2.5 text-base font-semibold tracking-wider border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center" />
-          <p class="text-[11px] text-slate-400 mt-1.5">하이픈(-) 없이 숫자만 입력해도 자동으로 인식됩니다.</p>
+          <label for="phone-login-input" class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
+          <div class="relative">
+            <input type="password" id="phone-login-input" autocomplete="current-password" required placeholder="비밀번호 입력" class="w-full px-3.5 py-2.5 pr-10 text-base font-semibold tracking-wider border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center" />
+            <button type="button" id="phone-login-toggle-vis" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" title="비밀번호 보기/숨기기">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="phone-login-remember" checked class="rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>비밀번호 기억하기 (다음 접속 시 자동 로그인)</span>
+        </label>
         <p id="phone-login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-medium"></p>
         <button type="submit" class="w-full py-2.5 text-sm font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">로그인</button>
-        <div class="pt-2 border-t border-slate-100">
-          <p class="text-[10px] font-semibold text-slate-400 mb-1.5">등록된 직원 번호 안내 (테스트/관리용)</p>
-          <div id="phone-login-hints" class="max-h-28 overflow-y-auto space-y-1 text-[11px]"></div>
-        </div>
       </form>
     </div>
   </div>
@@ -1556,29 +1560,37 @@
         return String(raw || '');
       }
 
-      function openPhoneLoginModal() {
+      const LOGIN_REMEMBER_KEY = 'kmeta_remember_login_v1';
+      let isLoginRequired = false;
+
+      function hasRememberedLogin() {
+        try {
+          return localStorage.getItem(LOGIN_REMEMBER_KEY) === 'true';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setRememberedLogin(val) {
+        try {
+          if (val) localStorage.setItem(LOGIN_REMEMBER_KEY, 'true');
+          else localStorage.removeItem(LOGIN_REMEMBER_KEY);
+        } catch (e) { /* ignore */ }
+      }
+
+      function openPhoneLoginModal(required = false) {
+        isLoginRequired = required;
         const modal = document.getElementById('phone-login-modal');
+        const closeBtn = document.getElementById('phone-login-close');
         const inp = document.getElementById('phone-login-input');
         const err = document.getElementById('phone-login-error');
+        const rem = document.getElementById('phone-login-remember');
+        closeBtn.classList.toggle('hidden', required);
         inp.value = '';
+        inp.type = 'password';
+        rem.checked = true;
         err.classList.add('hidden');
         err.textContent = '';
-
-        const hints = document.getElementById('phone-login-hints');
-        hints.innerHTML = data.employees.map(emp => `
-          <button type="button" class="phone-hint-btn w-full flex items-center justify-between px-2 py-1 rounded-lg hover:bg-blue-50 text-left transition" data-phone="${escapeHtml(emp.phone || '')}">
-            <span class="font-medium text-slate-700">${escapeHtml(emp.name)} <span class="text-slate-400">(${escapeHtml(emp.dept)}${emp.role === '관리자' ? '·관리자' : ''})</span></span>
-            <span class="font-mono text-slate-600">${escapeHtml(formatPhoneDisplay(emp.phone) || '미등록')}</span>
-          </button>
-        `).join('');
-        hints.querySelectorAll('.phone-hint-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (btn.dataset.phone) {
-              inp.value = formatPhoneDisplay(btn.dataset.phone);
-              inp.focus();
-            }
-          });
-        });
 
         modal.classList.remove('hidden');
         setTimeout(() => inp.focus(), 50);
@@ -3385,34 +3397,44 @@
       }
 
       function bindPhoneLoginUI() {
-        const closeLogin = () => document.getElementById('phone-login-modal').classList.add('hidden');
-        document.getElementById('btn-open-login').addEventListener('click', openPhoneLoginModal);
-        document.getElementById('btn-open-login-mobile').addEventListener('click', openPhoneLoginModal);
+        const closeLogin = () => {
+          if (isLoginRequired) return;
+          document.getElementById('phone-login-modal').classList.add('hidden');
+        };
+        document.getElementById('btn-open-login').addEventListener('click', () => openPhoneLoginModal(false));
+        document.getElementById('btn-open-login-mobile').addEventListener('click', () => openPhoneLoginModal(false));
         document.getElementById('phone-login-close').addEventListener('click', closeLogin);
         document.getElementById('phone-login-modal').addEventListener('click', (e) => {
-          if (e.target.id === 'phone-login-modal') closeLogin();
+          if (e.target.id === 'phone-login-modal' && !isLoginRequired) closeLogin();
         });
-        document.getElementById('phone-login-input').addEventListener('input', (e) => {
-          const digits = normalizePhone(e.target.value).slice(0, 11);
-          if (digits.length > 7) e.target.value = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
-          else if (digits.length > 3) e.target.value = `${digits.slice(0, 3)}-${digits.slice(3)}`;
-          else e.target.value = digits;
+        document.getElementById('phone-login-toggle-vis').addEventListener('click', () => {
+          const inp = document.getElementById('phone-login-input');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
         });
         document.getElementById('phone-login-form').addEventListener('submit', (e) => {
           e.preventDefault();
-          const digits = normalizePhone(document.getElementById('phone-login-input').value);
+          const rawVal = document.getElementById('phone-login-input').value.trim();
+          const digits = normalizePhone(rawVal);
+          const remember = document.getElementById('phone-login-remember').checked;
           const err = document.getElementById('phone-login-error');
-          const matched = data.employees.find(emp => normalizePhone(emp.phone) === digits && digits.length >= 9);
+          const matched = data.employees.find(emp => {
+            const empRaw = String(emp.phone || '').trim();
+            const empDigits = normalizePhone(empRaw);
+            return (digits.length >= 9 && empDigits === digits) || (rawVal && empRaw === rawVal);
+          });
           if (!matched) {
-            err.textContent = '등록되지 않은 핸드폰 번호입니다. 관리자에게 번호 등록을 요청해 주세요.';
+            err.textContent = '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.';
             err.classList.remove('hidden');
+            document.getElementById('phone-login-input').select();
             return;
           }
           data.currentUserId = matched.id;
           ui.adminUnlocked = false;
+          isLoginRequired = false;
+          setRememberedLogin(remember);
           persistState();
           refreshAllViews();
-          closeLogin();
+          document.getElementById('phone-login-modal').classList.add('hidden');
           showToast(`${matched.name} (${matched.dept})님으로 로그인되었습니다.`, 'success');
         });
       }
@@ -3569,6 +3591,9 @@
           connectFirebase(autoCfg, getSavedWorkspace(), false);
         } else {
           setFbStatusUI('local');
+        }
+        if (!hasRememberedLogin()) {
+          openPhoneLoginModal(true);
         }
         if (window.lucide) lucide.createIcons();
       }

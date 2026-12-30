@@ -126,13 +126,17 @@
           </button>
         </nav>
 
-        <!-- Current User Switcher -->
+        <!-- Current User & Phone Login -->
         <div class="flex items-center gap-2 shrink-0">
           <div class="hidden sm:flex flex-col items-end">
-            <span class="text-[10px] text-slate-400 leading-none mb-0.5">현재 사용자</span>
-            <select id="current-user-select" class="text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
+            <span id="header-user-name" class="text-xs font-bold text-slate-900 leading-tight">김민수</span>
+            <span id="header-user-meta" class="text-[10px] text-slate-500 leading-tight">기획팀 · 일반</span>
           </div>
           <div id="header-avatar" class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0">김</div>
+          <button type="button" id="btn-open-login" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition inline-flex items-center gap-1 whitespace-nowrap" title="핸드폰 번호로 로그인 / 계정 변경">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">로그인 변경</span>
+          </button>
+          <select id="current-user-select" class="hidden" aria-hidden="true"></select>
         </div>
       </div>
 
@@ -153,8 +157,9 @@
           </button>
         </nav>
         <div class="sm:hidden flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-          <span class="text-xs text-slate-500">사용자 전환:</span>
-          <select id="current-user-select-mobile" class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"></select>
+          <span class="text-xs text-slate-700 font-semibold" id="mobile-user-label">김민수 (기획팀)</span>
+          <button type="button" id="btn-open-login-mobile" class="text-xs text-blue-600 font-semibold hover:underline">번호로 로그인</button>
+          <select id="current-user-select-mobile" class="hidden" aria-hidden="true"></select>
         </div>
       </div>
     </div>
@@ -725,6 +730,7 @@
             </h3>
             <form id="adm-add-emp-form" class="space-y-2.5">
               <input type="text" id="adm-emp-name" required placeholder="성명 (예: 홍길동)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input type="tel" id="adm-emp-phone" required placeholder="핸드폰 번호 (예: 010-1234-5678)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <select id="adm-emp-dept" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
               <input type="text" id="adm-emp-pos" placeholder="직급 (예: 대리, 팀장)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <select id="adm-emp-role" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -737,14 +743,17 @@
 
           <!-- Manage Departments -->
           <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i> 부서 관리
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-4 h-4 text-indigo-600"></i> 부서 관리 (추가·이름 수정·삭제)
+              </h3>
+              <span class="text-[11px] text-slate-400">부서명 수정 시 소속 직원·업무에 자동 반영됩니다</span>
+            </div>
             <form id="adm-add-dept-form" class="flex gap-2">
               <input type="text" id="adm-dept-name" required placeholder="새 부서명 입력 (예: 마케팅팀)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">부서 추가</button>
             </form>
-            <div id="adm-dept-chips" class="flex flex-wrap gap-2 pt-2"></div>
+            <div id="adm-dept-chips" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"></div>
           </div>
         </div>
 
@@ -773,11 +782,11 @@
               <thead class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
                 <tr>
                   <th class="px-4 py-3 font-medium">직원</th>
-                  <th class="px-4 py-3 font-medium">부서</th>
+                  <th class="px-4 py-3 font-medium">핸드폰 번호 (로그인용)</th>
+                  <th class="px-4 py-3 font-medium">부서 이동</th>
                   <th class="px-4 py-3 font-medium">직급</th>
                   <th class="px-4 py-3 font-medium">권한</th>
-                  <th class="px-4 py-3 font-medium text-right">등록 건수</th>
-                  <th class="px-4 py-3 font-medium text-right">총 시간</th>
+                  <th class="px-4 py-3 font-medium text-right">업무/시간</th>
                   <th class="px-4 py-3 font-medium text-right">관리</th>
                 </tr>
               </thead>
@@ -1084,6 +1093,37 @@
     </div>
   </div>
 
+  <!-- Phone Number Login Modal -->
+  <div id="phone-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">KMETA 업무일지 로그인</h3>
+            <p class="text-[11px] text-slate-500">등록된 핸드폰 번호로 로그인하세요</p>
+          </div>
+        </div>
+        <button id="phone-login-close" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="phone-login-form" class="p-5 space-y-3.5">
+        <div>
+          <label for="phone-login-input" class="block text-xs font-semibold text-slate-700 mb-1.5">핸드폰 번호</label>
+          <input type="tel" id="phone-login-input" inputmode="numeric" required placeholder="010-0000-0000" maxlength="13" class="w-full px-3.5 py-2.5 text-base font-semibold tracking-wider border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-center" />
+          <p class="text-[11px] text-slate-400 mt-1.5">하이픈(-) 없이 숫자만 입력해도 자동으로 인식됩니다.</p>
+        </div>
+        <p id="phone-login-error" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 text-sm font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">로그인</button>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-[10px] font-semibold text-slate-400 mb-1.5">등록된 직원 번호 안내 (테스트/관리용)</p>
+          <div id="phone-login-hints" class="max-h-28 overflow-y-auto space-y-1 text-[11px]"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
 
@@ -1129,11 +1169,11 @@
       function createDefaultData() {
         const departments = ['기획팀', '개발팀', '디자인팀', '영업팀', '경영지원팀'];
         const employees = [
-          { id: 'u1', name: '김민수', dept: '기획팀', position: '선임매니저', role: '일반', color: AVATAR_COLORS[0] },
-          { id: 'u2', name: '이서연', dept: '개발팀', position: '책임연구원', role: '관리자', color: AVATAR_COLORS[1] },
-          { id: 'u3', name: '박지훈', dept: '디자인팀', position: '프로덕트 디자이너', role: '일반', color: AVATAR_COLORS[2] },
-          { id: 'u4', name: '최유진', dept: '영업팀', position: '팀장', role: '관리자', color: AVATAR_COLORS[3] },
-          { id: 'u5', name: '정현우', dept: '경영지원팀', position: '매니저', role: '일반', color: AVATAR_COLORS[4] }
+          { id: 'u1', name: '김민수', phone: '010-1111-1111', dept: '기획팀', position: '선임매니저', role: '일반', color: AVATAR_COLORS[0] },
+          { id: 'u2', name: '이서연', phone: '010-2222-2222', dept: '개발팀', position: '책임연구원', role: '관리자', color: AVATAR_COLORS[1] },
+          { id: 'u3', name: '박지훈', phone: '010-3333-3333', dept: '디자인팀', position: '프로덕트 디자이너', role: '일반', color: AVATAR_COLORS[2] },
+          { id: 'u4', name: '최유진', phone: '010-4444-4444', dept: '영업팀', position: '팀장', role: '관리자', color: AVATAR_COLORS[3] },
+          { id: 'u5', name: '정현우', phone: '010-5555-5555', dept: '경영지원팀', position: '매니저', role: '일반', color: AVATAR_COLORS[4] }
         ];
         const tasks = [
           { id: 't-101', date: '2026-12-28', authorId: 'u2', author: '이서연', dept: '개발팀', position: '책임연구원', category: '개발', content: 'PG사 웹훅 비동기 큐 처리 로직 리팩토링', progress: 100, hours: 3.5, note: 'PR #418 머지 완료', origin: 'daily', shareScope: '전체 공개', status: '공유됨', approval: '승인', updatedAt: '2026-12-28 13:50' },
@@ -1169,6 +1209,9 @@
               if (typeof p.adminPasswordHash === 'undefined') {
                 p.adminPasswordHash = null;
               }
+              p.employees.forEach((emp, i) => {
+                if (typeof emp.phone !== 'string') emp.phone = `010-${String(1111 + i * 1111).slice(0, 4)}-${String(1111 + i * 1111).slice(0, 4)}`;
+              });
               return p;
             }
           }
@@ -1502,6 +1545,46 @@
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
+      function normalizePhone(raw) {
+        return String(raw || '').replace(/\D/g, '');
+      }
+
+      function formatPhoneDisplay(raw) {
+        const d = normalizePhone(raw);
+        if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+        if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+        return String(raw || '');
+      }
+
+      function openPhoneLoginModal() {
+        const modal = document.getElementById('phone-login-modal');
+        const inp = document.getElementById('phone-login-input');
+        const err = document.getElementById('phone-login-error');
+        inp.value = '';
+        err.classList.add('hidden');
+        err.textContent = '';
+
+        const hints = document.getElementById('phone-login-hints');
+        hints.innerHTML = data.employees.map(emp => `
+          <button type="button" class="phone-hint-btn w-full flex items-center justify-between px-2 py-1 rounded-lg hover:bg-blue-50 text-left transition" data-phone="${escapeHtml(emp.phone || '')}">
+            <span class="font-medium text-slate-700">${escapeHtml(emp.name)} <span class="text-slate-400">(${escapeHtml(emp.dept)}${emp.role === '관리자' ? '·관리자' : ''})</span></span>
+            <span class="font-mono text-slate-600">${escapeHtml(formatPhoneDisplay(emp.phone) || '미등록')}</span>
+          </button>
+        `).join('');
+        hints.querySelectorAll('.phone-hint-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.phone) {
+              inp.value = formatPhoneDisplay(btn.dataset.phone);
+              inp.focus();
+            }
+          });
+        });
+
+        modal.classList.remove('hidden');
+        setTimeout(() => inp.focus(), 50);
+        if (window.lucide) lucide.createIcons();
+      }
+
       function getCurrentUser() {
         return data.employees.find(e => e.id === data.currentUserId) || data.employees[0] || { id: 'u0', name: '관리자', dept: data.departments[0] || '기획팀', position: '', role: '관리자', color: AVATAR_COLORS[0] };
       }
@@ -1831,17 +1914,24 @@
 
       function renderUserSelects() {
         const user = getCurrentUser();
+        const nameEl = document.getElementById('header-user-name');
+        const metaEl = document.getElementById('header-user-meta');
+        const mobEl = document.getElementById('mobile-user-label');
+        if (nameEl) nameEl.textContent = user.name;
+        if (metaEl) metaEl.textContent = `${user.dept} · ${user.role === '관리자' ? '관리자' : '일반'}`;
+        if (mobEl) mobEl.textContent = `${user.name} (${user.dept}${user.role === '관리자' ? '·관리자' : ''})`;
         ['current-user-select', 'current-user-select-mobile'].forEach(id => {
           const el = document.getElementById(id);
+          if (!el) return;
           el.innerHTML = data.employees.map(emp =>
-            `<option value="${emp.id}">${escapeHtml(emp.name)} (${escapeHtml(emp.dept)}${emp.role === '관리자' ? '·관리자' : ''})</option>`
+            `<option value="${emp.id}">${escapeHtml(emp.name)} (${escapeHtml(emp.dept)})</option>`
           ).join('');
           el.value = user.id;
         });
         const av = document.getElementById('header-avatar');
         av.className = `w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center border shrink-0 ${user.color || AVATAR_COLORS[0]}`;
         av.textContent = user.name.charAt(0);
-        av.title = `${user.name} (${user.dept} · ${user.position})`;
+        av.title = `${user.name} (${user.dept} · ${user.position || ''}) / ${formatPhoneDisplay(user.phone)}`;
       }
 
       function renderDeptSelects() {
@@ -2345,14 +2435,41 @@
       }
 
       function renderAdminEmployees() {
-        // Department chips
+        // Department management list (add / rename / delete)
         const chips = document.getElementById('adm-dept-chips');
-        chips.innerHTML = data.departments.map(d => `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-medium border border-slate-200">
-            ${escapeHtml(d)}
-            <button type="button" class="adm-del-dept text-slate-400 hover:text-rose-600" data-dept="${escapeHtml(d)}" title="부서 삭제">×</button>
-          </span>
-        `).join('');
+        chips.innerHTML = data.departments.map((d, idx) => {
+          const empCnt = data.employees.filter(e => e.dept === d).length;
+          return `
+            <div class="flex items-center gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+              <input type="text" class="adm-dept-rename-input flex-1 min-w-0 px-2 py-1 text-xs font-medium bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" data-idx="${idx}" value="${escapeHtml(d)}" />
+              <span class="text-[10px] text-slate-400 shrink-0">${empCnt}명</span>
+              <button type="button" class="adm-dept-save-btn px-2 py-1 text-[10px] font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 shrink-0" data-idx="${idx}">수정</button>
+              <button type="button" class="adm-del-dept p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" data-dept="${escapeHtml(d)}" title="부서 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          `;
+        }).join('');
+
+        chips.querySelectorAll('.adm-dept-save-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.idx, 10);
+            const oldDept = data.departments[idx];
+            const inp = chips.querySelector(`.adm-dept-rename-input[data-idx="${idx}"]`);
+            const newDept = inp.value.trim();
+            if (!newDept) { showToast('부서명을 입력해 주세요.', 'error'); return; }
+            if (newDept === oldDept) { showToast('변경된 내용이 없습니다.', 'info'); return; }
+            if (data.departments.includes(newDept)) { showToast('이미 존재하는 부서명입니다.', 'error'); return; }
+            data.departments[idx] = newDept;
+            let movedEmps = 0;
+            data.employees.forEach(e => { if (e.dept === oldDept) { e.dept = newDept; movedEmps++; } });
+            let movedTasks = 0;
+            data.tasks.forEach(t => { if (t.dept === oldDept) { t.dept = newDept; movedTasks++; fbSaveTask(t); } });
+            persistState();
+            fbSaveMeta({ departments: data.departments, employees: data.employees });
+            refreshAllViews();
+            showToast(`"${oldDept}" → "${newDept}" 수정 완료 (직원 ${movedEmps}명, 업무 ${movedTasks}건 반영)`, 'success');
+          });
+        });
+
         chips.querySelectorAll('.adm-del-dept').forEach(btn => {
           btn.addEventListener('click', () => {
             const dept = btn.dataset.dept;
@@ -2361,7 +2478,7 @@
               return;
             }
             if (data.employees.some(e => e.dept === dept)) {
-              showToast('소속 직원이 있는 부서는 삭제할 수 없습니다.', 'error');
+              showToast('소속 직원이 있는 부서는 먼저 직원을 다른 부서로 이동시킨 후 삭제해 주세요.', 'error');
               return;
             }
             data.departments = data.departments.filter(d => d !== dept);
@@ -2372,32 +2489,85 @@
           });
         });
 
-        // Employees table
+        // Employees table (inline phone, department move, position, role edit)
         const tbody = document.getElementById('adm-emp-tbody');
         tbody.innerHTML = data.employees.map(emp => {
           const empTasks = data.tasks.filter(t => t.authorId === emp.id || t.author === emp.name);
           const empHrs = empTasks.reduce((a, t) => a + taskHoursValue(t), 0);
+          const deptOptions = data.departments.map(d => `<option value="${escapeHtml(d)}" ${emp.dept === d ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
           return `
             <tr class="hover:bg-slate-50/70">
-              <td class="px-4 py-3 whitespace-nowrap">
+              <td class="px-4 py-2.5 whitespace-nowrap">
                 <div class="flex items-center gap-2">
                   <div class="w-7 h-7 rounded-full font-bold text-[11px] flex items-center justify-center border ${emp.color}">${emp.name.charAt(0)}</div>
                   <span class="text-xs font-bold text-slate-900">${escapeHtml(emp.name)}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(emp.dept)}</td>
-              <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(emp.position || '-')}</td>
-              <td class="px-4 py-3 whitespace-nowrap">
-                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full ${emp.role === '관리자' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${escapeHtml(emp.role || '일반')}</span>
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <input type="tel" class="adm-emp-edit-phone w-32 px-2 py-1 text-xs font-mono border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" data-id="${emp.id}" value="${escapeHtml(formatPhoneDisplay(emp.phone || ''))}" placeholder="010-0000-0000" />
               </td>
-              <td class="px-4 py-3 text-xs text-right text-slate-700">${empTasks.length}건</td>
-              <td class="px-4 py-3 text-xs text-right font-bold text-blue-700">${empHrs.toFixed(1)}h</td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">
-                <button type="button" class="adm-del-emp text-xs text-rose-600 hover:underline" data-id="${emp.id}">삭제</button>
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <select class="adm-emp-edit-dept px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" data-id="${emp.id}">${deptOptions}</select>
+              </td>
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <input type="text" class="adm-emp-edit-pos w-24 px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" data-id="${emp.id}" value="${escapeHtml(emp.position || '')}" placeholder="직급" />
+              </td>
+              <td class="px-3 py-2.5 whitespace-nowrap">
+                <select class="adm-emp-edit-role px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900" data-id="${emp.id}">
+                  <option value="일반" ${emp.role !== '관리자' ? 'selected' : ''}>일반</option>
+                  <option value="관리자" ${emp.role === '관리자' ? 'selected' : ''}>관리자</option>
+                </select>
+              </td>
+              <td class="px-3 py-2.5 text-xs text-right text-slate-600 whitespace-nowrap">${empTasks.length}건 / <strong class="text-blue-700">${empHrs.toFixed(1)}h</strong></td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
+                <button type="button" class="adm-save-emp px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200" data-id="${emp.id}">저장</button>
+                <button type="button" class="adm-del-emp px-2 py-1 text-[11px] font-medium rounded-lg text-rose-600 hover:bg-rose-50" data-id="${emp.id}">삭제</button>
               </td>
             </tr>
           `;
         }).join('');
+
+        tbody.querySelectorAll('.adm-save-emp').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const emp = data.employees.find(e => e.id === id);
+            if (!emp) return;
+            const phoneRaw = tbody.querySelector(`.adm-emp-edit-phone[data-id="${id}"]`).value.trim();
+            const phoneDigits = normalizePhone(phoneRaw);
+            if (!phoneDigits || phoneDigits.length < 9) {
+              showToast('올바른 핸드폰 번호(숫자 9자리 이상)를 입력해 주세요.', 'error');
+              return;
+            }
+            const dup = data.employees.find(e => e.id !== id && normalizePhone(e.phone) === phoneDigits);
+            if (dup) {
+              showToast(`이미 "${dup.name}" 직원에 등록된 번호입니다.`, 'error');
+              return;
+            }
+            const newDept = tbody.querySelector(`.adm-emp-edit-dept[data-id="${id}"]`).value;
+            const newPos = tbody.querySelector(`.adm-emp-edit-pos[data-id="${id}"]`).value.trim();
+            const newRole = tbody.querySelector(`.adm-emp-edit-role[data-id="${id}"]`).value;
+            const deptChanged = emp.dept !== newDept;
+
+            emp.phone = formatPhoneDisplay(phoneDigits);
+            emp.dept = newDept;
+            emp.position = newPos;
+            emp.role = newRole;
+
+            if (deptChanged) {
+              data.tasks.forEach(t => {
+                if (t.authorId === emp.id) {
+                  t.dept = newDept;
+                  t.position = newPos;
+                  fbSaveTask(t);
+                }
+              });
+            }
+            persistState();
+            fbSaveMeta({ employees: data.employees });
+            refreshAllViews();
+            showToast(`${emp.name} 직원 정보가 저장되었습니다.${deptChanged ? ` (부서 이동: ${newDept})` : ''}`, 'success');
+          });
+        });
 
         tbody.querySelectorAll('.adm-del-emp').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2903,24 +3073,36 @@
         document.getElementById('adm-add-emp-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const name = document.getElementById('adm-emp-name').value.trim();
+          const phoneDigits = normalizePhone(document.getElementById('adm-emp-phone').value);
           const dept = document.getElementById('adm-emp-dept').value;
           const position = document.getElementById('adm-emp-pos').value.trim();
           const role = document.getElementById('adm-emp-role').value;
           if (!name) return;
+          if (!phoneDigits || phoneDigits.length < 9) {
+            showToast('올바른 핸드폰 번호를 입력해 주세요.', 'error');
+            return;
+          }
+          const dup = data.employees.find(emp => normalizePhone(emp.phone) === phoneDigits);
+          if (dup) {
+            showToast(`이미 "${dup.name}" 직원에 등록된 번호입니다.`, 'error');
+            return;
+          }
           data.employees.push({
             id: 'u-' + Date.now(),
             name,
+            phone: formatPhoneDisplay(phoneDigits),
             dept,
             position,
             role,
             color: AVATAR_COLORS[data.employees.length % AVATAR_COLORS.length]
           });
           document.getElementById('adm-emp-name').value = '';
+          document.getElementById('adm-emp-phone').value = '';
           document.getElementById('adm-emp-pos').value = '';
           persistState();
           fbSaveMeta({ employees: data.employees });
           refreshAllViews();
-          showToast(`${name} 직원이 등록되었습니다.`, 'success');
+          showToast(`${name} 직원(${formatPhoneDisplay(phoneDigits)})이 등록되었습니다.`, 'success');
         });
         document.getElementById('adm-add-dept-form').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -3202,6 +3384,39 @@
         });
       }
 
+      function bindPhoneLoginUI() {
+        const closeLogin = () => document.getElementById('phone-login-modal').classList.add('hidden');
+        document.getElementById('btn-open-login').addEventListener('click', openPhoneLoginModal);
+        document.getElementById('btn-open-login-mobile').addEventListener('click', openPhoneLoginModal);
+        document.getElementById('phone-login-close').addEventListener('click', closeLogin);
+        document.getElementById('phone-login-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'phone-login-modal') closeLogin();
+        });
+        document.getElementById('phone-login-input').addEventListener('input', (e) => {
+          const digits = normalizePhone(e.target.value).slice(0, 11);
+          if (digits.length > 7) e.target.value = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+          else if (digits.length > 3) e.target.value = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+          else e.target.value = digits;
+        });
+        document.getElementById('phone-login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const digits = normalizePhone(document.getElementById('phone-login-input').value);
+          const err = document.getElementById('phone-login-error');
+          const matched = data.employees.find(emp => normalizePhone(emp.phone) === digits && digits.length >= 9);
+          if (!matched) {
+            err.textContent = '등록되지 않은 핸드폰 번호입니다. 관리자에게 번호 등록을 요청해 주세요.';
+            err.classList.remove('hidden');
+            return;
+          }
+          data.currentUserId = matched.id;
+          ui.adminUnlocked = false;
+          persistState();
+          refreshAllViews();
+          closeLogin();
+          showToast(`${matched.name} (${matched.dept})님으로 로그인되었습니다.`, 'success');
+        });
+      }
+
       function bindAdminPasswordUI() {
         const closeModal = () => {
           document.getElementById('admin-pw-modal').classList.add('hidden');
@@ -3345,6 +3560,7 @@
       function init() {
         populateCategorySelects();
         bindEvents();
+        bindPhoneLoginUI();
         bindAdminPasswordUI();
         bindFirebaseUI();
         refreshAllViews();
